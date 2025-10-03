@@ -109,6 +109,11 @@ defmodule CORSPlug do
     Enum.join(key, ",")
   end
 
+  defp origin({:regex, source, modifiers}, conn) do
+    regex = Regex.compile!(source, modifiers)
+    origin(regex, conn)
+  end
+
   # return origin if it matches regex, otherwise nil
   defp origin(%Regex{} = regex, conn) do
     req_origin = conn |> request_origin() |> to_string()

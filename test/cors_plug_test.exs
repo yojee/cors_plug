@@ -1,6 +1,6 @@
 defmodule CORSPlugTest do
   use ExUnit.Case, async: true
-  use Plug.Test
+  import Plug.Test
   import Plug.Conn, only: [get_resp_header: 2, put_req_header: 3]
 
   test "returns the right options for regular requests" do
@@ -175,6 +175,18 @@ defmodule CORSPlugTest do
 
     conn = CORSPlug.call(conn, opts)
     assert [] == get_resp_header(conn, "access-control-allow-origin")
+  end
+
+  test "returns the origin when origin matches origin option regex tuple" do
+    opts = CORSPlug.init(origin: {:regex, "^example.+\\.com$", ""})
+
+    conn =
+      :get
+      |> conn("/")
+      |> put_req_header("origin", "example42.com")
+      |> CORSPlug.call(opts)
+
+    assert assert ["example42.com"] == get_resp_header(conn, "access-control-allow-origin")
   end
 
   test "returns the origin when origin matches origin option regex" do
